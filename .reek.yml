@@ -9,6 +9,7 @@ detectors:
   ControlParameter:
     exclude:
       - Terminus::Aspects::PasswordEncryptor#call
+      - Terminus::Aspects::Playlists::Items::Normalizer#hidden_time
       - Terminus::Aspects::Playlists::SlideWindow#screens
       - Terminus::Aspects::Screens::Positioner#process
   DataClump:
@@ -26,8 +27,11 @@ detectors:
       - Terminus::Repositories::Screen
   DuplicateMethodCall:
     exclude:
+      - Terminus::Actions::Playlists::Items::Update#save
       - Terminus::Aspects::Devices::Creator#create
       - Terminus::Aspects::Extensions::Exchanges::RequestBuilder#render
+      - Terminus::Aspects::Playlists::Schedule
+      - Terminus::Aspects::Screens::Positioner#find_item
       - Terminus::Views::Helpers#default_option
   FeatureEnvy:
     exclude:
@@ -46,12 +50,13 @@ detectors:
       - Terminus::Aspects::Extensions::Importers::Remote::Transformers::Kind#process
       - Terminus::Aspects::Extensions::Renderers::Image#render_multiple
       - Terminus::Aspects::Firmware::Synchronizer#attach
+      - Terminus::Aspects::Playlists::Items::Normalizer
+      - Terminus::Aspects::Playlists::Schedule
       - Terminus::Aspects::Playlists::ScreenOptioner#call
       - Terminus::Aspects::Screens::Compressor#convert
       - Terminus::Aspects::Screens::Converters::Color#convert
       - Terminus::Aspects::Screens::Converters::Monochrome#as_one_bit
       - Terminus::Aspects::Screens::Converters::Monochrome#as_one_bit_dither
-      - Terminus::Aspects::Screens::Converters::Monochrome#as_two_to_eight_bit
       - Terminus::Aspects::Screens::Converters::Monochrome#as_two_to_eight_bit
       - Terminus::Aspects::Screens::Converters::Monochrome#as_two_to_four_bit_dither
       - Terminus::Aspects::Screens::Converters::Monochrome#convert
@@ -59,6 +64,7 @@ detectors:
       - Terminus::Aspects::Screens::Creators::TempPath#capture_input
       - Terminus::Aspects::Screens::Designer::EventStream#render_preview
       - Terminus::Aspects::Screens::Importer#upsert_screen
+      - Terminus::Aspects::Screens::Positioner#find_item
       - Terminus::Aspects::Screens::Shoter#render
       - Terminus::Aspects::Screens::TempPather#capture_input
       - Terminus::Aspects::Screens::Upserters::TempPath#capture_input
@@ -87,14 +93,17 @@ detectors:
       - Terminus::Types
   TooManyInstanceVariables:
     exclude:
+      - Terminus::Aspects::Playlists::Schedule
       - Terminus::Aspects::Screens::Faux
       - Terminus::Chromium::Browser
   TooManyMethods:
     exclude:
+      - Terminus::Aspects::Playlists::Schedule
       - Terminus::Structs::Screen
   TooManyStatements:
     exclude:
       - Terminus::Action#rodauth_redirect
+      - Terminus::Actions::API::Playlists::Patch#update
       - Terminus::Actions::Bulk::Devices::Import::Create#process_uri
       - Terminus::Actions::Extensions::Poll::Show#fetch
       - Terminus::Actions::Screens::Create#save
@@ -109,11 +118,13 @@ detectors:
       - Terminus::Aspects::Extensions::Importers::Remote::Transformer#process
       - Terminus::Aspects::Extensions::Parser#from_json
       - Terminus::Aspects::Firmware::Downloader#get
+      - Terminus::Aspects::Playlists::Schedule
       - Terminus::Aspects::Screens::Compressor#call
       - Terminus::Aspects::Screens::Converters::Color#convert
       - Terminus::Aspects::Screens::Converters::Monochrome#convert
       - Terminus::Aspects::Screens::Faux#initialize
       - Terminus::Aspects::Screens::Interrupter#interrupt
+      - Terminus::Aspects::Screens::Positioner
       - Terminus::Aspects::Screens::Positioner#update
       - Terminus::Aspects::Superfluid::Filters::NumberWithDelimiter#call
       - Terminus::Chromium::Browser#call
@@ -139,16 +150,18 @@ detectors:
     enabled: false
   UtilityFunction:
     exclude:
-      - Terminus::Refines::Icalender
       - "::Icalendar::Event#coordinates"
       - Terminus::Aspects::Croner
+      - Terminus::Aspects::Errors::Finesse#duplicate
+      - Terminus::Aspects::Errors::Finesse#foreign_key
+      - Terminus::Aspects::Errors::Finesse#out_of_range
       - Terminus::Aspects::Errors::Problem#duplicate
       - Terminus::Aspects::Errors::Problem#foreign_key
       - Terminus::Aspects::Errors::Problem#out_of_range
       - Terminus::Aspects::Liquid::Filters#json
-      - Terminus::Aspects::Errors::Finesse#duplicate
-      - Terminus::Aspects::Errors::Finesse#foreign_key
-      - Terminus::Aspects::Errors::Finesse#out_of_range
+      - Terminus::Aspects::Playlists::Items::Normalizer
+      - Terminus::Aspects::Playlists::Schedule
+      - Terminus::Refines::Icalender
 
 directories:
   "app/actions/**":

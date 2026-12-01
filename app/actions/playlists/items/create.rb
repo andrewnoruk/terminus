@@ -8,15 +8,13 @@ module Terminus
         class Create < Action
           include Deps[
             :htmx_layout,
+            "aspects.playlists.items.normalizer",
             repository: "repositories.playlist_item",
             playlist_repository: "repositories.playlist",
             show_view: "views.playlists.items.show"
           ]
 
-          params do
-            required(:playlist_id).filled :integer
-            required(:playlist_item).hash { required(:screen_id).filled :integer }
-          end
+          contract Contracts::Playlists::Items::Create
 
           protected
 
@@ -35,7 +33,7 @@ module Terminus
 
           def create playlist, parameters
             item = repository.create_with_position playlist_id: playlist.id,
-                                                   **parameters[:playlist_item]
+                                                   **normalizer.call(parameters[:playlist_item])
 
             playlist_repository.update_current_item playlist, item
             item

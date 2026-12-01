@@ -8,3 +8,94 @@
                     class: :value %>
   <% end %>
 </fieldset>
+
+<% repeat_type = field_for(:repeat_type, fields, item) || "none" %>
+<% repeat_days = Array(fields.fetch(:repeat_days) { item ? item.repeat_days : [] }).map(&:to_i) %>
+<% hidden = fields.fetch(:hidden) { item ? item.hidden? : false } %>
+
+<%= tag.fieldset class: :column, "x-data" => "{repeat: '#{repeat_type}'}" do %>
+  <legend class="legend">Schedule</legend>
+
+  <p class="help">
+    Leave blank to always show. Otherwise, the screen is only shown from start to stop which can repeat. Times use the server's time zone.
+  </p>
+
+  <%= scope(:form_field, key: :hidden, errors:).render do %>
+    <%= form.check_box :hidden,
+                       id: :playlist_item_hidden,
+                       checked: hidden,
+                       switch: true,
+                       class: :checkbox %>
+
+    <label class="key" for="playlist_item_hidden">Hidden</label>
+  <% end %>
+
+  <%= scope(:form_field, key: :start_at, errors:).render do %>
+    <label class="key" for="playlist_item_start_at">Start</label>
+
+    <%= form.datetime_local_field :start_at,
+                                  id: :playlist_item_start_at,
+                                  value: field_for(:start_at, fields, item),
+                                  class: :value %>
+  <% end %>
+
+  <%= scope(:form_field, key: :stop_at, errors:).render do %>
+    <label class="key" for="playlist_item_stop_at">Stop</label>
+
+    <%= form.datetime_local_field :stop_at,
+                                  id: :playlist_item_stop_at,
+                                  value: field_for(:stop_at, fields, item),
+                                  class: :value %>
+  <% end %>
+
+  <%= scope(:form_field, key: :repeat_type, errors:).render do %>
+    <label class="key" for="playlist_item_repeat_type">Repeat</label>
+
+    <% types = %w[none minute hour day week month year] %>
+    <% values = types.each.with_object({}) { |type, all| all[type.capitalize] = type } %>
+    <%= form.select :repeat_type,
+                    values,
+                    id: :playlist_item_repeat_type,
+                    class: :value,
+                    options: {selected: repeat_type},
+                    "x-model" => "repeat" %>
+  <% end %>
+
+  <%= scope(:form_field, key: :repeat_interval, errors:, alpine: {show: "repeat !== 'none'"}).render do %>
+    <label class="key" for="playlist_item_repeat_interval">Every</label>
+
+    <%= form.number_field :repeat_interval,
+                          id: :playlist_item_repeat_interval,
+                          value: field_for(:repeat_interval, fields, item) || 1,
+                          min: 1,
+                          class: :value %>
+  <% end %>
+
+  <div class="bit-toggle-field" x-show="repeat === 'week'">
+    <h2 class="bit-toggle-label">Days</h2>
+
+    <div class="bit-toggle-bar">
+      <% [["S", 0], ["M", 1], ["T", 2], ["W", 3], ["T", 4], ["F", 5], ["S", 6]].each do |label, value| %>
+        <label class="bit-toggle-button">
+          <%= tag.input name: "playlist_item[repeat_days][]",
+                        type: :checkbox,
+                        class: "bit-toggle-input",
+                        value:,
+                        checked: repeat_days.include?(value) %>
+
+          <span class="bit-toggle-text"><%= label %></span>
+        </label>
+      <% end %>
+    </div>
+  </div>
+
+  <%= scope(:form_field, key: :last_day_of_month, errors:, alpine: {show: "repeat === 'month'"}).render do %>
+    <%= form.check_box :last_day_of_month,
+                       id: :playlist_item_last_day_of_month,
+                       checked: fields.fetch(:last_day_of_month) { item ? item.last_day_of_month : false },
+                       switch: true,
+                       class: :checkbox %>
+
+    <label class="key" for="playlist_item_last_day_of_month">Last Day Of Month</label>
+  <% end %>
+<% end %>

@@ -1,0 +1,41 @@
+:toc: macro
+:toclevels: 5
+:figure-caption!:
+
+= Playlists
+
+A playlist is an ordered list of items where each item points to a screen. A device shows one item at a time. An _automatic_ playlist moves to the next item each time the device refreshes while a _manual_ playlist stays on the current item until a device command (i.e. button press) moves it.
+
+== Scheduling
+
+Each playlist item can have a schedule which decides _when_ the item is allowed to be shown. Items which are not scheduled for the current time are skipped, in both playlist modes and for all device commands (first, last, next, and previous). A schedule works like a recurring calendar event:
+
+[options="header"]
+|===
+| Attribute | Default | Description
+| `hidden_at` | `null` | When set, the item is never shown.
+| `start_at` | `null` | When the item starts being shown. When blank, the item is always shown (until `stop_at` when set).
+| `stop_at` | `null` | When the item stops being shown. Together with `start_at`, this defines the _window_ in which the item is shown.
+| `repeat_type` | `none` | How the window repeats: `none`, `minute`, `hour`, `day`, `week`, `month`, or `year`.
+| `repeat_interval` | `1` | Repeats every _n_ units of the repeat type. Example: `2` with `week` is every other week.
+| `repeat_days` | `[]` | For `week` only. The days of the week (`0` is Sunday, `6` is Saturday) the window starts on. When empty, the day of `start_at` is used.
+| `last_day_of_month` | `false` | For `month` only. When true, the window starts on the last day of each month instead of the day of `start_at`.
+|===
+
+A few examples:
+
+* *Weekday mornings*: `start_at: 2026-12-01T05:00:00`, `stop_at: 2026-12-01T09:30:00`, `repeat_type: week`, `repeat_days: [1, 2, 3, 4, 5]`.
+* *Every evening, past midnight*: `start_at: 2026-12-01T19:00:00`, `stop_at: 2026-12-02T05:00:00`, `repeat_type: day`.
+* *Each birthday*: `start_at: 2020-06-14T00:00:00`, `stop_at: 2020-06-15T00:00:00`, `repeat_type: year`.
+* *One week only*: `start_at: 2026-12-20T00:00:00`, `stop_at: 2026-12-27T00:00:00`, `repeat_type: none`.
+
+Keep the following in mind:
+
+* All times are wall clock times in the server's time zone (same as device sleep) so a 05:00 start stays at 05:00 across daylight saving changes.
+* The repeated window always has the same length as the first one. A repeating item with no `stop_at` has no window so is always shown once started.
+* To show a screen in more than one window, add the screen to the playlist once per window.
+* A manual playlist leaves its current item, for the next scheduled item, when the current item is no longer scheduled.
+* When no item is scheduled, the device keeps showing the current item so it is never left without a screen.
+* A device only changes screens when it refreshes so a window shorter than the device's refresh rate can be missed.
+
+You can manage an item's schedule by editing the item within the UI or via the link:api.adoc#_playlists[API].

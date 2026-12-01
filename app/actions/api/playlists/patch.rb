@@ -6,22 +6,12 @@ module Terminus
       module Playlists
         # The patch action.
         class Patch < Base
-          include Deps[repository: "repositories.playlist"]
+          include Deps["aspects.playlists.items.normalizer", repository: "repositories.playlist"]
           include Initable[serializer: Serializers::Playlist]
 
           using Refines::Actions::Response
 
-          params do
-            required(:id).filled :integer
-
-            required(:playlist).filled(:hash) do
-              optional(:current_item_id).filled :integer
-              required(:name).filled :string
-              required(:label).filled :string
-              optional(:mode).filled :string
-              optional(:items).maybe(:array).each(:hash) { required(:screen_id).filled :integer }
-            end
-          end
+          contract Contracts::API::Playlists::Patch
 
           protected
 
@@ -40,7 +30,10 @@ module Terminus
 
           def update parameters
             id, attributes = parameters.to_h.values_at :id, :playlist
-            repository.update_with_items id, attributes, attributes[:items]
+            items = attributes[:items]
+            items = items.map { normalizer.call it } if items
+
+            repository.update_with_items id, attributes, items
             repository.with_items.by_pk(id).one
           end
 
