@@ -74,9 +74,7 @@ module Terminus
         id = playlist.id
 
         collection.map.with_index 1 do |item, position|
-          playlist_item.command(:create).call playlist_id: id,
-                                              screen_id: item[:screen_id],
-                                              position:
+          playlist_item.command(:create).call(**item, playlist_id: id, position:)
         end
       end
     end

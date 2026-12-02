@@ -9,6 +9,7 @@ module Terminus
         # The create action.
         class Create < Base
           include Deps[
+            "aspects.playlists.items.normalizer",
             repository: "repositories.playlist",
             item_repository: "repositories.playlist_item"
           ]
@@ -17,14 +18,7 @@ module Terminus
 
           using Refines::Actions::Response
 
-          params do
-            required(:playlist).filled(:hash) do
-              required(:name).filled :string
-              required(:label).filled :string
-              optional(:mode).filled :string
-              optional(:items).maybe(:array).each(:hash) { required(:screen_id).filled :integer }
-            end
-          end
+          contract Contracts::API::Playlists::Create
 
           protected
 
@@ -42,7 +36,7 @@ module Terminus
           private
 
           def save attributes
-            items = attributes.fetch :items, Core::EMPTY_ARRAY
+            items = Array(attributes[:items]).map { normalizer.call it }
             playlist = repository.create_with_items attributes, items
             repository.with_items.by_pk(playlist.id).one
           end

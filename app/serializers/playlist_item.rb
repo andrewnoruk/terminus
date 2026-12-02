@@ -5,7 +5,20 @@ module Terminus
   module Serializers
     # A playlist item serializer for specific keys.
     class PlaylistItem
-      KEYS = %i[id screen_id position created_at updated_at].freeze
+      KEYS = %i[
+        id
+        screen_id
+        position
+        repeat_interval
+        repeat_type
+        repeat_days
+        last_day_of_month
+        start_at
+        stop_at
+        hidden_at
+        created_at
+        updated_at
+      ].freeze
 
       def initialize record, keys: KEYS, transformer: Transformers::Time
         @record = record

@@ -36,6 +36,13 @@ RSpec.describe "/api/playlists", :db do
               id: kind_of(Integer),
               screen_id: item.screen_id,
               position: kind_of(Integer),
+              repeat_interval: 1,
+              repeat_type: "none",
+              repeat_days: [],
+              last_day_of_month: false,
+              start_at: nil,
+              stop_at: nil,
+              hidden_at: nil,
               created_at: match_rfc_3339,
               updated_at: match_rfc_3339
             }
@@ -74,6 +81,13 @@ RSpec.describe "/api/playlists", :db do
             id: kind_of(Integer),
             screen_id: item.screen_id,
             position: kind_of(Integer),
+            repeat_interval: 1,
+            repeat_type: "none",
+            repeat_days: [],
+            last_day_of_month: false,
+            start_at: nil,
+            stop_at: nil,
+            hidden_at: nil,
             created_at: match_rfc_3339,
             updated_at: match_rfc_3339
           }
@@ -91,6 +105,73 @@ RSpec.describe "/api/playlists", :db do
         "CONTENT_TYPE" => "application/json"
 
     expect(json_payload).to eq(RFC::API::Problem[status: :not_found].to_h)
+  end
+
+  it "creates playlist with scheduled items" do
+    screen = Factory[:screen]
+
+    attributes[:items] = [
+      {
+        screen_id: screen.id,
+        repeat_type: "week",
+        repeat_days: [1, 2, 3, 4, 5],
+        start_at: "2026-12-01T05:00:00",
+        stop_at: "2026-12-01T09:30:00"
+      }
+    ]
+
+    post routes.path(:api_playlists),
+         {playlist: attributes}.to_json,
+         "HTTP_AUTHORIZATION" => access_token,
+         "CONTENT_TYPE" => "application/json"
+
+    expect(json_payload.dig(:data, :items, 0)).to include(
+      screen_id: screen.id,
+      repeat_interval: 1,
+      repeat_type: "week",
+      repeat_days: [1, 2, 3, 4, 5],
+      start_at: /\A2026-12-01T05:00:00/,
+      stop_at: /\A2026-12-01T09:30:00/,
+      hidden_at: nil
+    )
+  end
+
+  it "answers problem details when item schedule is invalid" do
+    screen = Factory[:screen]
+
+    attributes[:items] = [
+      {screen_id: screen.id, start_at: "2026-12-01T05:00:00", stop_at: "2026-12-01T04:00:00"}
+    ]
+
+    post routes.path(:api_playlists),
+         {playlist: attributes}.to_json,
+         "HTTP_AUTHORIZATION" => access_token,
+         "CONTENT_TYPE" => "application/json"
+
+    expect(json_payload).to include(
+      status: 422,
+      errors: {playlist: {items: {"0": {stop_at: ["must be after start"]}}}}
+    )
+  end
+
+  it "patches playlist with scheduled items" do
+    screen = Factory[:screen]
+
+    patch routes.path(:api_playlist, id: playlist.id),
+          {
+            playlist: {
+              name: "test",
+              label: "Test",
+              items: [{screen_id: screen.id, hidden_at: "2026-12-01T00:00:00"}]
+            }
+          }.to_json,
+          "HTTP_AUTHORIZATION" => access_token,
+          "CONTENT_TYPE" => "application/json"
+
+    expect(json_payload.dig(:data, :items, 0)).to include(
+      screen_id: screen.id,
+      hidden_at: /\A2026-12-01T00:00:00/
+    )
   end
 
   it "creates playlist when valid" do
@@ -114,6 +195,13 @@ RSpec.describe "/api/playlists", :db do
             id: kind_of(Integer),
             screen_id: screen.id,
             position: kind_of(Integer),
+            repeat_interval: 1,
+            repeat_type: "none",
+            repeat_days: [],
+            last_day_of_month: false,
+            start_at: nil,
+            stop_at: nil,
+            hidden_at: nil,
             created_at: match_rfc_3339,
             updated_at: match_rfc_3339
           }
@@ -190,6 +278,13 @@ RSpec.describe "/api/playlists", :db do
             id: kind_of(Integer),
             screen_id: screen.id,
             position: kind_of(Integer),
+            repeat_interval: 1,
+            repeat_type: "none",
+            repeat_days: [],
+            last_day_of_month: false,
+            start_at: nil,
+            stop_at: nil,
+            hidden_at: nil,
             created_at: match_rfc_3339,
             updated_at: match_rfc_3339
           }
@@ -220,6 +315,13 @@ RSpec.describe "/api/playlists", :db do
             id: kind_of(Integer),
             screen_id: item.screen_id,
             position: kind_of(Integer),
+            repeat_interval: 1,
+            repeat_type: "none",
+            repeat_days: [],
+            last_day_of_month: false,
+            start_at: nil,
+            stop_at: nil,
+            hidden_at: nil,
             created_at: match_rfc_3339,
             updated_at: match_rfc_3339
           }
@@ -269,6 +371,13 @@ RSpec.describe "/api/playlists", :db do
             id: kind_of(Integer),
             screen_id: item.screen_id,
             position: kind_of(Integer),
+            repeat_interval: 1,
+            repeat_type: "none",
+            repeat_days: [],
+            last_day_of_month: false,
+            start_at: nil,
+            stop_at: nil,
+            hidden_at: nil,
             created_at: match_rfc_3339,
             updated_at: match_rfc_3339
           }
