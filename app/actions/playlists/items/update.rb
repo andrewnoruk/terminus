@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require "core"
+
 module Terminus
   module Actions
     module Playlists
@@ -9,6 +11,7 @@ module Terminus
           include Deps[
             :htmx_layout,
             repository: "repositories.playlist_item",
+            screen_repository: "repositories.screen",
             show_view: "views.playlists.items.show"
           ]
 
@@ -32,11 +35,16 @@ module Terminus
 
           def render_errors request, response
             parameters = request.params
+            item = find parameters
+
+            halt :unprocessable_content unless item
 
             response.render view,
-                            playlist:,
-                            fields: parameters[:playlist],
-                            errors: parameters.errors[:playlist],
+                            item:,
+                            screens: screen_repository.all,
+                            screen_selection: item.screen.label,
+                            fields: parameters[:playlist_item] || Core::EMPTY_HASH,
+                            errors: parameters.errors[:playlist_item] || Core::EMPTY_HASH,
                             layout: htmx_layout.call(request)
           end
 
@@ -44,11 +52,14 @@ module Terminus
 
           def save request, response
             parameters = request.params
-            item = repository.find_by playlist_id: parameters[:playlist_id], id: parameters[:id]
-            id = item.id
-            repository.update id, **parameters[:playlist_item]
+            id = find(parameters).id
 
+            repository.update id, **parameters[:playlist_item]
             response.render show_view, item: repository.find(id), layout: htmx_layout.call(request)
+          end
+
+          def find parameters
+            repository.find_by playlist_id: parameters[:playlist_id], id: parameters[:id]
           end
         end
       end
