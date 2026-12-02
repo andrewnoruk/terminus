@@ -27,6 +27,7 @@ detectors:
       - Terminus::Repositories::Screen
   DuplicateMethodCall:
     exclude:
+      - Terminus::Actions::Playlists::Items::Update#save
       - Terminus::Aspects::Devices::Creator#create
       - Terminus::Aspects::Extensions::Exchanges::RequestBuilder#render
       - Terminus::Aspects::Playlists::Schedule
