@@ -23,4 +23,4 @@ To pick up a new upstream release: merge the upstream tag into `main`, run the s
 
 == Differences
 
-None yet. This section lists each feature the fork adds.
+* Playlist item scheduling: show playlist items by time of day, day of week, and so forth. See link:doc/playlists.adoc[Playlists].

@@ -10,16 +10,13 @@ module Terminus
         class Update < Action
           include Deps[
             :htmx_layout,
+            "aspects.playlists.items.normalizer",
             repository: "repositories.playlist_item",
             screen_repository: "repositories.screen",
             show_view: "views.playlists.items.show"
           ]
 
-          params do
-            required(:id).filled :integer
-            required(:playlist_id).filled :integer
-            required(:playlist_item).hash { required(:screen_id).filled :integer }
-          end
+          contract Contracts::Playlists::Items::Update
 
           protected
 
@@ -51,10 +48,11 @@ module Terminus
           private
 
           def save request, response
-            parameters = request.params
-            id = find(parameters).id
+            item = find request.params
+            id = item.id
+            attributes = {repeat_days: Core::EMPTY_ARRAY}.merge request.params[:playlist_item]
 
-            repository.update id, **parameters[:playlist_item]
+            repository.update id, **normalizer.call(attributes, record: item)
             response.render show_view, item: repository.find(id), layout: htmx_layout.call(request)
           end
 
