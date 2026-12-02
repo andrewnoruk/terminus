@@ -12,7 +12,7 @@ module Terminus
 
       def call interval = nil, unit = "minute", time: Time.utc(2025, 1, 1, 0, 0, 0)
         case unit
-          when "minute" then for_minute interval
+          when "minute" then for_minute interval, time
           when "hour" then for_hour interval, time
           when "day" then for_day interval, time
           when "week" then for_week interval, time
@@ -22,8 +22,14 @@ module Terminus
         end
       end
 
-      def for_minute interval
-        interval ? "*/#{interval} * * * *" : "* * * * *"
+      # Offsets by the minute of the time, within the interval, so extensions which share an
+      # interval don't all have to start on the same minute.
+      def for_minute interval, time
+        return "* * * * *" unless interval
+
+        offset = time.min % interval
+
+        offset.zero? ? "*/#{interval} * * * *" : "#{offset}-59/#{interval} * * * *"
       end
 
       def for_hour interval, time

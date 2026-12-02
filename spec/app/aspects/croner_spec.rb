@@ -12,6 +12,20 @@ RSpec.describe Terminus::Aspects::Croner do
       expect(croner.call(5, "minute")).to eq("*/5 * * * *")
     end
 
+    it "answers cron for every specific minute offset by minute of time" do
+      expect(croner.call(5, "minute", time: Time.utc(2025, 1, 1, 5, 32, 0))).to eq(
+        "2-59/5 * * * *"
+      )
+    end
+
+    it "answers cron for every specific minute when minute of time is a multiple" do
+      expect(croner.call(5, "minute", time:)).to eq("*/5 * * * *")
+    end
+
+    it "answers cron for every minute when given time" do
+      expect(croner.call(nil, "minute", time:)).to eq("* * * * *")
+    end
+
     it "answers cron for every minute" do
       expect(croner.call(nil, "minute")).to eq("* * * * *")
     end

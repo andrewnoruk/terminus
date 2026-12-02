@@ -143,6 +143,17 @@ RSpec.describe Terminus::Structs::Extension do
       expect(extension.to_cron).to eq("*/5 * * * *")
     end
 
+    it "answers schedule offset by start minute" do
+      extension = Factory.structs[
+        :extension,
+        interval: 5,
+        unit: "minute",
+        start_at: Time.utc(2025, 1, 1, 0, 3, 0)
+      ]
+
+      expect(extension.to_cron).to eq("3-59/5 * * * *")
+    end
+
     it "answers schedule for multiple days in week" do
       extension = Factory.structs[:extension, unit: "week", days: %w[monday friday]]
       expect(extension.to_cron).to eq("0 0 * * 1,5")
