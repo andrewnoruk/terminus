@@ -6,6 +6,7 @@ on:
       - main
     tags:
       - "*"
+  workflow_dispatch:
 
 jobs:
   build-and-push:
@@ -37,10 +38,11 @@ jobs:
         id: meta
         uses: docker/metadata-action@v6
         with:
-          images: ghcr.io/usetrmnl/terminus
+          images: ghcr.io/${{ github.repository }}
           tags: |
             type=raw,value=latest,enable={{is_default_branch}}
             type=semver,pattern={{version}}
+            type=sha,format=short
 
       - name: Build and Publish
         uses: docker/build-push-action@v7
@@ -51,4 +53,6 @@ jobs:
           platforms: linux/amd64,linux/arm64
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+          build-args: |
+            GIT_REPOSITORY=${{ github.server_url }}/${{ github.repository }}
           no-cache: true

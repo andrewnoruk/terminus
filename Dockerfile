@@ -48,6 +48,8 @@ STEPS
 
 FROM base AS build
 
+ARG GIT_REPOSITORY=https://github.com/usetrmnl/terminus
+
 RUN <<STEPS
   apt-get update -qq \
   && apt-get install --no-install-recommends -y build-essential \
@@ -60,7 +62,7 @@ STEPS
 COPY .ruby-version Gemfile Gemfile.lock .node-version package.json package-lock.json ./
 
 RUN <<STEPS
-  git clone --bare --depth 1 --single-branch https://github.com/usetrmnl/terminus .git
+  git clone --bare --depth 1 --single-branch "${GIT_REPOSITORY}" .git
   git -C .git fetch --tags
   bundle install
   npm ci
