@@ -17,6 +17,14 @@ module Terminus
           hidden_at:
         }
       end
+
+      def hidden? = hidden_at ? true : false
+
+      def scheduled? = [hidden_at, start_at, stop_at].any?
+
+      def visible? at = Time.now, schedule: Aspects::Playlists::Schedule
+        schedule.new(self).active? at
+      end
     end
   end
 end

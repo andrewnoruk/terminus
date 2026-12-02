@@ -28,6 +28,7 @@ detectors:
     exclude:
       - Terminus::Aspects::Devices::Creator#create
       - Terminus::Aspects::Extensions::Exchanges::RequestBuilder#render
+      - Terminus::Aspects::Playlists::Schedule
       - Terminus::Views::Helpers#default_option
   FeatureEnvy:
     exclude:
@@ -46,6 +47,7 @@ detectors:
       - Terminus::Aspects::Extensions::Importers::Remote::Transformers::Kind#process
       - Terminus::Aspects::Extensions::Renderers::Image#render_multiple
       - Terminus::Aspects::Firmware::Synchronizer#attach
+      - Terminus::Aspects::Playlists::Schedule
       - Terminus::Aspects::Playlists::ScreenOptioner#call
       - Terminus::Aspects::Screens::Compressor#convert
       - Terminus::Aspects::Screens::Converters::Color#convert
@@ -87,10 +89,12 @@ detectors:
       - Terminus::Types
   TooManyInstanceVariables:
     exclude:
+      - Terminus::Aspects::Playlists::Schedule
       - Terminus::Aspects::Screens::Faux
       - Terminus::Chromium::Browser
   TooManyMethods:
     exclude:
+      - Terminus::Aspects::Playlists::Schedule
       - Terminus::Structs::Screen
   TooManyStatements:
     exclude:
@@ -109,6 +113,7 @@ detectors:
       - Terminus::Aspects::Extensions::Importers::Remote::Transformer#process
       - Terminus::Aspects::Extensions::Parser#from_json
       - Terminus::Aspects::Firmware::Downloader#get
+      - Terminus::Aspects::Playlists::Schedule
       - Terminus::Aspects::Screens::Compressor#call
       - Terminus::Aspects::Screens::Converters::Color#convert
       - Terminus::Aspects::Screens::Converters::Monochrome#convert
@@ -139,6 +144,7 @@ detectors:
     enabled: false
   UtilityFunction:
     exclude:
+      - Terminus::Aspects::Playlists::Schedule
       - Terminus::Refines::Icalender
       - "::Icalendar::Event#coordinates"
       - Terminus::Aspects::Croner
