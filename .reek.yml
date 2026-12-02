@@ -9,6 +9,7 @@ detectors:
   ControlParameter:
     exclude:
       - Terminus::Aspects::PasswordEncryptor#call
+      - Terminus::Aspects::Playlists::Items::Normalizer#hidden_time
       - Terminus::Aspects::Playlists::SlideWindow#screens
       - Terminus::Aspects::Screens::Positioner#process
   DataClump:
@@ -48,6 +49,7 @@ detectors:
       - Terminus::Aspects::Extensions::Importers::Remote::Transformers::Kind#process
       - Terminus::Aspects::Extensions::Renderers::Image#render_multiple
       - Terminus::Aspects::Firmware::Synchronizer#attach
+      - Terminus::Aspects::Playlists::Items::Normalizer
       - Terminus::Aspects::Playlists::Schedule
       - Terminus::Aspects::Playlists::ScreenOptioner#call
       - Terminus::Aspects::Screens::Compressor#convert
@@ -101,6 +103,7 @@ detectors:
   TooManyStatements:
     exclude:
       - Terminus::Action#rodauth_redirect
+      - Terminus::Actions::API::Playlists::Patch#update
       - Terminus::Actions::Bulk::Devices::Import::Create#process_uri
       - Terminus::Actions::Extensions::Poll::Show#fetch
       - Terminus::Actions::Screens::Create#save
@@ -147,6 +150,7 @@ detectors:
     enabled: false
   UtilityFunction:
     exclude:
+      - Terminus::Aspects::Playlists::Items::Normalizer
       - Terminus::Aspects::Playlists::Schedule
       - Terminus::Refines::Icalender
       - "::Icalendar::Event#coordinates"
