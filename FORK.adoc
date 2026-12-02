@@ -23,4 +23,4 @@ To pick up a new upstream release: merge the upstream tag into `main`, run the s
 
 == Differences
 
-* Playlist item scheduling. See link:doc/playlists.adoc[Playlists].
+None yet. This section lists each feature the fork adds.
