@@ -11,11 +11,13 @@ module Terminus
         include Deps[
           :i18n,
           :logger,
+          "aspects.playlists.scheduler",
           playlist_repository: "repositories.playlist",
           item_repository: "repositories.playlist_item"
         ]
         include Initable[
-          directions: {forward: :subsequent, backward: :previous, first: :first, last: :last}
+          directions: {forward: :subsequent, backward: :previous, first: :first, last: :last},
+          clock: Time
         ]
         include Dry::Monads[:result]
 
@@ -39,8 +41,17 @@ module Terminus
           if command != :skip || playlist.automatic?
             update playlist, by:
           else
-            Success playlist.current_item
+            hold playlist
           end
+        end
+
+        # Manual playlists stay put unless the current item is no longer scheduled.
+        def hold playlist
+          item = playlist.current_item
+
+          return Success item if !item || scheduler.call(item, at: clock.now)
+
+          update playlist, by: :forward
         end
 
         def update playlist, by:
@@ -56,14 +67,30 @@ module Terminus
         end
 
         def find_item playlist, direction
-          playlist_id = playlist.id
+          items = scheduled_items playlist
+
+          return playlist.current_item if items.empty?
+
+          position = playlist.current_item_position
 
           case direction
-            when :previous, :subsequent
-              item_repository.public_send direction,
-                                          playlist_id:,
-                                          position: playlist.current_item_position
-            else item_repository.public_send direction, playlist_id:
+            when :subsequent then items.find { it.position > position } || items.first
+            when :previous then items.rfind { it.position < position } || items.last
+            else items.public_send direction
+          end
+        end
+
+        # Answers items scheduled for now. When items exist but none are scheduled, the current
+        # item is kept (see above) so a device is never left without a screen.
+        def scheduled_items playlist
+          now = clock.now
+          items = item_repository.where playlist_id: playlist.id
+          scheduled = items.select { scheduler.call it, at: now }
+
+          if scheduled.empty? && items.any? && !playlist.current_item
+            items
+          else
+            scheduled
           end
         end
 

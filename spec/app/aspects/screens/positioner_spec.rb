@@ -115,5 +115,74 @@ RSpec.describe Terminus::Aspects::Screens::Positioner, :db do
         "Unable to obtain next screen. Playlist has no items."
       )
     end
+
+    context "with scheduled items" do
+      subject(:positioner) { described_class.new clock: }
+
+      let(:clock) { class_double Time, now: Time.new(2026, 12, 1, 8, 0, 0) }
+
+      def item_for(label) = item_repository.all.find { it.screen.label == label }
+
+      before do
+        Factory[
+          :playlist_item,
+          playlist_id: device.playlist_id,
+          screen_id: Factory[:screen, label: "Morning"].id,
+          position: 2,
+          repeat_type: "day",
+          start_at: Time.new(2026, 11, 1, 5, 0, 0),
+          stop_at: Time.new(2026, 11, 1, 9, 30, 0)
+        ]
+
+        Factory[
+          :playlist_item,
+          playlist_id: device.playlist_id,
+          screen_id: Factory[:screen, label: "Evening"].id,
+          position: 3,
+          repeat_type: "day",
+          start_at: Time.new(2026, 11, 1, 19, 0, 0),
+          stop_at: Time.new(2026, 11, 1, 23, 0, 0)
+        ]
+      end
+
+      it "skips items which are not scheduled" do
+        labels = Array.new(3) { positioner.call(device).value!.label }
+        expect(labels).to match([/Morning/, /Welcome/, /Morning/])
+      end
+
+      it "skips unscheduled items when moving backward" do
+        screen = positioner.call(device, command: "button", direction: :backward).value!
+        expect(screen).to have_attributes(label: "Morning")
+      end
+
+      it "answers last scheduled item" do
+        screen = positioner.call(device, command: "button", direction: :last).value!
+        expect(screen).to have_attributes(label: "Morning")
+      end
+
+      it "skips hidden items" do
+        item_repository.update item_for("Morning").id, hidden_at: Time.new(2026, 1, 1)
+
+        expect(positioner.call(device).value!).to have_attributes(label: /Welcome/)
+      end
+
+      it "keeps current item when nothing is scheduled" do
+        item_repository.all.each { item_repository.update it.id, hidden_at: Time.new(2026, 1, 1) }
+        expect(positioner.call(device).value!).to have_attributes(label: /Welcome/)
+      end
+
+      it "keeps scheduled current item for manual playlist" do
+        playlist_repository.update device.playlist_id, mode: "manual"
+        expect(positioner.call(device).value!).to have_attributes(label: /Welcome/)
+      end
+
+      it "leaves current item for manual playlist once no longer scheduled" do
+        playlist_repository.update device.playlist_id,
+                                   mode: "manual",
+                                   current_item_id: item_for("Evening").id
+
+        expect(positioner.call(device).value!).to have_attributes(label: /Welcome/)
+      end
+    end
   end
 end
