@@ -21,7 +21,7 @@ module Terminus
 
         def build_configuration model
           {
-            version: settings.git_tag,
+            version: settings.export_version,
             **model.export_attributes,
             default_palette_name: default_palette_name(model)
           }

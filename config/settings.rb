@@ -41,5 +41,9 @@ module Terminus
     setting :session_inactivity_limit, constructor: Types::Params::Integer, default: 1_800
     setting :session_lifetime_limit, constructor: Types::Params::Integer, default: 86_400
     setting :session_expiration_enabled, constructor: Types::Params::Bool, default: true
+
+    # Fork releases are tagged `<upstream version>-fork.<n>` but exports must carry the plain
+    # upstream version so they stay importable here and upstream.
+    def export_version = git_tag[/\A\d+\.\d+\.\d+/].to_s
   end
 end

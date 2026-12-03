@@ -17,10 +17,12 @@ Swap `ghcr.io/usetrmnl/terminus` for `ghcr.io/andrewnoruk/terminus` in any upstr
 
 == Versions
 
-A release is a Git tag named after the upstream version it is based on plus a fork counter: `<upstream version>-fork.<n>`. For example, `0.85.0-fork.2` is the second fork release based on upstream 0.85.0. Pushing a tag publishes the matching image.
+A release is a Git tag named after the upstream version it is based on plus a fork counter: `<upstream version>-fork.<n>`. For example, `0.85.0-fork.2` is the second fork release based on upstream 0.85.0. Pushing a tag publishes the matching image. Use annotated tags: the application reads its version from the most recent one.
 
 To pick up a new upstream release: merge the upstream tag into `main`, run the specs, and push a new `<upstream version>-fork.1` tag.
 
 == Differences
 
 * Playlist item scheduling: show playlist items by time of day, day of week, and so forth. See link:doc/playlists.adoc[Playlists].
+* Sessions: the session cookie no longer expires after an hour when `SESSION_EXPIRATION_ENABLED` is `false`. See link:doc/configuration.adoc[Configuration].
+* Versions: the footer links to this fork's releases and commits. Exports carry the upstream version (`0.85.0` for `0.85.0-fork.1`) so they import here and upstream.

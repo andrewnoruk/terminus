@@ -60,7 +60,7 @@ module Terminus
         settings = Hanami.app[:settings]
 
         link_to "Latest (ahead of #{settings.git_tag})",
-                "https://github.com/usetrmnl/terminus/commit/#{settings.git_latest_sha}",
+                "https://github.com/andrewnoruk/terminus/commit/#{settings.git_latest_sha}",
                 class: :link
       end
 
@@ -68,7 +68,7 @@ module Terminus
         tag = Hanami.app[:settings].git_tag
 
         link_to "Version #{tag}",
-                "https://alchemists.io/projects/terminus/versions/#{tag}/",
+                "https://github.com/andrewnoruk/terminus/releases/tag/#{tag}",
                 class: :link
       end
 
