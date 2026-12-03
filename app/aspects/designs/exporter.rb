@@ -25,7 +25,7 @@ module Terminus
         end
 
         def build_configuration screen_template
-          {version: settings.git_tag, **screen_template.export_attributes}
+          {version: settings.export_version, **screen_template.export_attributes}
         end
       end
     end

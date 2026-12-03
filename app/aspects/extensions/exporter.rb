@@ -33,7 +33,7 @@ module Terminus
                              .map(&:export_attributes)
                              .then do |exchanges|
                                {
-                                 version: settings.git_tag,
+                                 version: settings.export_version,
                                  **extension.export_attributes,
                                  exchanges:
                                }
