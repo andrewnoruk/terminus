@@ -30,11 +30,14 @@ module Terminus
 
     config.actions.formats.register :problem_details, RFC::API::Problem::MEDIA_TYPE_JSON
 
+    # One hour or, when session expiration is disabled, 100 years (in seconds).
+    session_cookie_period = settings.session_expiration_enabled ? 3_600 : 3_155_760_000
+
     config.actions.sessions = :cookie,
                               {
                                 key: "terminus.session",
                                 secret: settings.app_secret,
-                                expire_after: 3_600 # 1 hour.
+                                expire_after: session_cookie_period
                               }
   end
 end
