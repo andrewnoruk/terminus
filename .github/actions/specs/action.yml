@@ -1,0 +1,59 @@
+name: Specs
+description: Runs the spec suite in the same containers upstream uses for continuous integration.
+
+runs:
+  using: composite
+  steps:
+    - name: Setup
+      shell: bash
+      run: mkdir -p log tmp
+
+    - name: Docker Services Start
+      shell: bash
+      run: $DOCKER up --wait --wait-timeout 120
+      env:
+        DOCKER: docker compose --file .circleci/compose.yml
+
+    - name: Dependency Install
+      shell: bash
+      run: |
+        $DOCKER exec --no-tty app sh -c '
+          apk add --no-cache imagemagick imagemagick-jpeg imagemagick-webp nodejs npm curl bash
+        '
+      env:
+        DOCKER: docker compose --file .circleci/compose.yml
+
+    - name: Gems Restore
+      uses: actions/cache@v5
+      with:
+        path: vendor/bundle
+        key: gems-${{ runner.os }}-${{ hashFiles('.ruby-version', 'Gemfile.lock') }}
+
+    - name: Gems Install
+      shell: bash
+      run: |
+        $DOCKER exec --no-tty app sh -c '
+          bundle config set path "vendor/bundle" && bundle install
+        '
+      env:
+        DOCKER: docker compose --file .circleci/compose.yml
+
+    - name: Packages Install
+      shell: bash
+      run: $DOCKER exec --no-tty app npm install
+      env:
+        DOCKER: docker compose --file .circleci/compose.yml
+
+    - name: Database Setup
+      shell: bash
+      run: $DOCKER exec --no-tty app bin/hanami db prepare
+      env:
+        DOCKER: docker compose --file .circleci/compose.yml
+
+    - name: Specs
+      shell: bash
+      run: |
+        $DOCKER exec --no-tty app bin/hanami assets compile
+        $DOCKER exec --no-tty app bin/rake spec
+      env:
+        DOCKER: docker compose --file .circleci/compose.yml

@@ -19,7 +19,9 @@ Swap `ghcr.io/usetrmnl/terminus` for `ghcr.io/andrewnoruk/terminus` in any upstr
 
 A release is a Git tag named after the upstream version it is based on plus a fork counter: `<upstream version>-fork.<n>`. For example, `0.85.0-fork.2` is the second fork release based on upstream 0.85.0. Pushing a tag publishes the matching image. Use annotated tags: the application reads its version from the most recent one.
 
-To pick up a new upstream release: merge the upstream tag into `main`, run the specs, and push a new `<upstream version>-fork.1` tag.
+New upstream releases are picked up by the link:.github/workflows/upstream_sync.yml[Upstream Sync workflow], which runs weekly and on demand. It finds the latest stable upstream tag, merges it into `main`, runs the specs, and publishes a `<upstream version>-fork.1` release with its image. When the merge conflicts or the specs fail it stops without pushing anything. In that case, merge the upstream tag by hand in a pull request (use a merge commit so the upstream history is kept) and run the workflow again to publish the release.
+
+Pull requests run the same specs through the link:.github/workflows/ci.yml[CI workflow], using the containers upstream uses for its own continuous integration.
 
 == Differences
 
