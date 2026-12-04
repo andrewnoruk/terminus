@@ -1,0 +1,154 @@
+name: Upstream Sync
+
+# Picks up the latest stable upstream release: merges its tag into main, runs the specs, and
+# publishes a "<upstream version>-fork.1" release. Stops without pushing anything when the merge
+# conflicts or the specs fail. See FORK.adoc.
+
+on:
+  schedule:
+    - cron: "23 10 * * 4"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Upstream version to pick up. Defaults to the latest stable release.
+        required: false
+        type: string
+
+concurrency:
+  group: upstream-sync
+  cancel-in-progress: false
+
+env:
+  UPSTREAM: https://github.com/usetrmnl/terminus
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      actions: write
+      contents: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Release Find
+        id: release
+        env:
+          REQUESTED: ${{ inputs.version }}
+        run: |
+          stable='^[0-9]+\.[0-9]+\.[0-9]+$'
+          version="$REQUESTED"
+
+          if [ -z "$version" ]; then
+            version=$(git ls-remote --tags --refs "$UPSTREAM" \
+                      | sed 's#.*refs/tags/##' \
+                      | grep -E "$stable" \
+                      | sort -V \
+                      | tail -n 1)
+          fi
+
+          if ! echo "$version" | grep -Eq "$stable"; then
+            echo "::error::'$version' is not a stable upstream version."
+            exit 1
+          fi
+
+          base=$(git tag --list '*-fork.*' | sed 's/-fork\..*//' | sort -V | tail -n 1)
+          git fetch --no-tags "$UPSTREAM" "refs/tags/$version:refs/upstream/$version"
+
+          if [ -n "$(git tag --list "$version-fork.*")" ]; then
+            state=released
+          elif [ -n "$base" ] && [ "$(printf '%s\n%s\n' "$base" "$version" | sort -V | tail -n 1)" != "$version" ]; then
+            state=older
+          elif git merge-base --is-ancestor "refs/upstream/$version^{commit}" HEAD; then
+            state=merged
+          else
+            state=new
+          fi
+
+          {
+            echo "version=$version"
+            echo "tag=$version-fork.1"
+            echo "state=$state"
+          } >> "$GITHUB_OUTPUT"
+
+          case "$state" in
+            released) note="Upstream $version already has a fork release. Nothing to do." ;;
+            older) note="Upstream $version is older than the current base ($base). Nothing to do." ;;
+            merged) note="Upstream $version is already in main but has no fork release. Tagging it." ;;
+            new) note="Upstream $version is new (current base: ${base:-none}). Merging it." ;;
+          esac
+
+          echo "$note" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Merge
+        if: steps.release.outputs.state == 'new'
+        env:
+          VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          if ! git merge --no-ff -m "Merged upstream $VERSION" "refs/upstream/$VERSION"; then
+            {
+              echo "Merging upstream $VERSION into main conflicts. Nothing was pushed. Conflicting files:"
+              echo
+              git diff --name-only --diff-filter=U | sed 's/^/- /'
+              echo
+              echo "Resolve the merge in a pull request, merge it with a merge commit, then run this workflow again to publish the release."
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "::error::Merging upstream $VERSION conflicts."
+            exit 1
+          fi
+
+      - name: Specs
+        if: steps.release.outputs.state == 'new' || steps.release.outputs.state == 'merged'
+        uses: ./.github/actions/specs
+
+      - name: Publish
+        if: steps.release.outputs.state == 'new' || steps.release.outputs.state == 'merged'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STATE: ${{ steps.release.outputs.state }}
+          TAG: ${{ steps.release.outputs.tag }}
+          VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          repository="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          # Fails, rather than forces, when main moved during the run or the merge touches a
+          # workflow file (which the workflow token may not push).
+          if [ "$STATE" = new ]; then git push origin HEAD:main; fi
+
+          git tag --annotate "$TAG" --message "Version $TAG"
+          git push origin "refs/tags/$TAG"
+
+          cat > "$RUNNER_TEMP/notes.md" <<NOTES
+          Based on upstream [Terminus $VERSION]($UPSTREAM/releases/tag/$VERSION) with this fork's changes on top. See [FORK.adoc]($repository/blob/$TAG/FORK.adoc) for what the fork adds and how it is versioned.
+
+          ## Image
+
+          \`\`\`
+          docker pull ghcr.io/$GITHUB_REPOSITORY:$TAG
+          \`\`\`
+
+          Published for AMD 64 and ARM 64 a few minutes after this release.
+
+          ## Testing
+
+          Published by the [Upstream Sync]($repository/actions/runs/$GITHUB_RUN_ID) workflow after the full spec suite passed on this commit.
+          NOTES
+
+          gh release create "$TAG" --verify-tag --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md"
+
+          # Pushes made with the workflow token don't start other workflows, so build the images here.
+          if [ "$STATE" = new ]; then gh workflow run docker.yml --ref main; fi
+          gh workflow run docker.yml --ref "$TAG"
+
+          echo "Published [$TAG]($repository/releases/tag/$TAG)." >> "$GITHUB_STEP_SUMMARY"

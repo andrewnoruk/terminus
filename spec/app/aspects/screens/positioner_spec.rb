@@ -171,6 +171,13 @@ RSpec.describe Terminus::Aspects::Screens::Positioner, :db do
         expect(positioner.call(device).value!).to have_attributes(label: /Welcome/)
       end
 
+      it "uses all items when nothing is scheduled and there is no current item" do
+        item_repository.all.each { item_repository.update it.id, hidden_at: Time.new(2026, 1, 1) }
+        playlist_repository.update device.playlist_id, current_item_id: nil
+
+        expect(positioner.call(device).value!).to have_attributes(label: "Morning")
+      end
+
       it "keeps scheduled current item for manual playlist" do
         playlist_repository.update device.playlist_id, mode: "manual"
         expect(positioner.call(device).value!).to have_attributes(label: /Welcome/)

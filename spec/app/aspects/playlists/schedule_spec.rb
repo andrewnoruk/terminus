@@ -194,6 +194,11 @@ RSpec.describe Terminus::Aspects::Playlists::Schedule do
         ).to eq([true, false])
       end
 
+      it "answers false on start day when it isn't selected" do
+        record.repeat_days = [3]
+        expect(scheduler.call(record, at: at("2026-12-01 09:00"))).to be(false)
+      end
+
       it "answers false on skipped week with interval" do
         record.repeat_interval = 2
         expect(scheduler.call(record, at: at("2026-12-08 09:00"))).to be(false)
@@ -241,6 +246,14 @@ RSpec.describe Terminus::Aspects::Playlists::Schedule do
       it "answers false on other days" do
         expect(scheduler.call(record, at: at("2026-12-26 00:00"))).to be(false)
       end
+    end
+
+    it "answers false with unknown repeat type" do
+      record = item repeat_type: "bogus",
+                    start_at: at("2026-12-01 08:00"),
+                    stop_at: at("2026-12-01 12:30")
+
+      expect(scheduler.call(record, at: at("2026-12-01 09:00"))).to be(false)
     end
 
     it "ignores time zones by comparing wall clock time" do
