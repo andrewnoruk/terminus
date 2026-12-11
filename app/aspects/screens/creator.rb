@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 require "dry/monads"
-require "initable"
 
 module Terminus
   module Aspects
@@ -9,11 +8,10 @@ module Terminus
       # Creates (or finds) record with image attachment using only HTML content.
       class Creator
         include Deps[
-          "aspects.screens.temp_pather",
+          "aspects.screens.builder",
           "aspects.screens.mold_builder",
           repository: "repositories.screen"
         ]
-        include Initable[struct: proc { Terminus::Structs::Screen.new }]
         include Dry::Monads[:result]
 
         def call(**)
@@ -30,8 +28,8 @@ module Terminus
         end
 
         def create mold
-          temp_pather.call mold do |path|
-            Success repository.create_with_image(path, mold, struct)
+          Pathname.mktmpdir do |root|
+            builder.call(mold, root).fmap { repository.create_with_image it.output_path, it }
           end
         end
       end

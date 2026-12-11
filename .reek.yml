@@ -53,6 +53,7 @@ detectors:
       - Terminus::Aspects::Playlists::Items::Normalizer
       - Terminus::Aspects::Playlists::Schedule
       - Terminus::Aspects::Playlists::ScreenOptioner#call
+      - Terminus::Aspects::Screens::Builder#screenshot
       - Terminus::Aspects::Screens::Compressor#convert
       - Terminus::Aspects::Screens::Converters::Color#convert
       - Terminus::Aspects::Screens::Converters::Monochrome#as_one_bit
@@ -62,13 +63,10 @@ detectors:
       - Terminus::Aspects::Screens::Converters::Monochrome#as_two_to_four_bit_dither
       - Terminus::Aspects::Screens::Converters::Monochrome#convert
       - Terminus::Aspects::Screens::Creator#find
-      - Terminus::Aspects::Screens::Creators::TempPath#capture_input
       - Terminus::Aspects::Screens::Designer::EventStream#render_preview
       - Terminus::Aspects::Screens::Importer#upsert_screen
       - Terminus::Aspects::Screens::Positioner#find_item
       - Terminus::Aspects::Screens::Shoter#render
-      - Terminus::Aspects::Screens::TempPather#capture_input
-      - Terminus::Aspects::Screens::Upserters::TempPath#capture_input
       - Terminus::Aspects::Superfluid::Filters::NumberToCurrency#call
       - Terminus::IPFinder#all
       - Terminus::Jobs::Batches::Extension#enqueue_devices
